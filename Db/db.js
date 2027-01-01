@@ -5,7 +5,6 @@ import chalk from "chalk";
 
 dotenv.config();
 
-//declare and initialize our connection pool
 const { Pool } = pg;
 
 const pool = new Pool({

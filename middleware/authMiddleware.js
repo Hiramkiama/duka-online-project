@@ -1,42 +1,42 @@
-/**
- * a middleware refers to a function that executes sequentially during the request-response cycle
- *
- */
-
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-// protect the routes: expects header Authorization: Bearer <token>
+// Verify that the user has a valid JWT token
 export const verifyToken = (req, res, next) => {
     const header = req.headers.authorization;
 
     if (!header || !header.startsWith("Bearer ")) {
-        return res.status(401).json({ "message": "No token was provide!!" });
+        return res.status(401).json({
+            message: "No token provided"
+        });
     }
 
+    const token = header.split(" ")[1];
+
     try {
-        req.user = jwt.verify(
-            header.split(" ")[1],
-            process.env.JWT_SECRET
-        );
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        req.user = decoded;
 
         next();
     } catch (error) {
         return res.status(401).json({
-            "message": "invalid or expired token!"
+            message: "Invalid or expired token"
         });
     }
 };
 
-// usage: route delete user or authorizing and admin
-export const authorizeRoles = (...roles) => (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-        return res.status(403).json({
-            "message": "Forbidden Access!!"
-        });
-    }
+// Allow only specific user roles
+export const authorizeRoles = (...roles) => {
+    return (req, res, next) => {
+        if (!req.user || !roles.includes(req.user.role)) {
+            return res.status(403).json({
+                message: "Forbidden access"
+            });
+        }
 
-    next();
+        next();
+    };
 };
