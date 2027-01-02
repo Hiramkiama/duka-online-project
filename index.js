@@ -1,4 +1,4 @@
- import cors from 'cors';
+import cors from 'cors';
  import express from 'express';
 import chalk from 'chalk';
 import pool from './Db/db.js';
